@@ -22,4 +22,19 @@ class Medication {
     required this.instructionId,
     required this.upperIntakeLim,
   });
+
+  factory Medication.fromJson(Map<String, dynamic> json) {
+    return Medication(
+      id: json['id'],
+      name: json['name'],
+      activeIngredient: json['activeIngredient'],
+      group: List<String>.from(json['group']),
+      form: List<String>.from(json['form']),
+      tradeNames: List<String>.from(json['tradeNames']),
+      sideEffects: List<String>.from(json['sideEffects']),
+      warnings: List<String>.from(json['warnings']),
+      instructionId: json['instructionId'],
+      upperIntakeLim: json['upperIntakeLim'],
+    );
+  }
 }

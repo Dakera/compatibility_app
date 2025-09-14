@@ -18,4 +18,15 @@ class MedicationInstruction {
     this.usageSection,
     this.warningsSection,
   });
+
+  factory MedicationInstruction.fromJson(Map<String, dynamic> json) {
+    return MedicationInstruction(
+      id: json['id'],
+      medicationName: json['medicationName'],
+      fullText: json['fullText'],
+      interactionsSection: json['interactionsSection'],
+      usageSection: json['usageSection'],
+      warningsSection: json['warningsSection'],
+    );
+  }
 }

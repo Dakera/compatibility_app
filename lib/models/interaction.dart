@@ -2,6 +2,7 @@ import '../classes/medication.dart';
 import '../classes/medication_instruction.dart';
 import '../data/mock_instructions.dart';
 import '../data/mock_medications.dart';
+import 'package:compatibility_app/services/json_data_service.dart';
 
 enum InteractionSeverity { red, yellow, green }
 
@@ -56,34 +57,13 @@ List<Interaction> generateInteractions(List<Medication> medications) {
 }
 
 String _getInteractionsSection(String instructionId) {
-  final instruction = mockInstructions.firstWhere(
-    (i) => i.id == instructionId,
-    orElse: () => MedicationInstruction(
-      id: instructionId,
-      medicationName: '',
-      fullText: '',
-    ),
-  );
-  return instruction.interactionsSection ?? '';
+  final instruction = JsonDataService().getInstructionById(instructionId);
+  return instruction?.interactionsSection ?? '';
 }
 
-List<String> _getMedicationGroups(String instructionId) {
-  final medication = mockMedications.firstWhere(
-    (m) => m.instructionId == instructionId,
-    orElse: () => Medication(
-      id: '',
-      name: '',
-      activeIngredient: '',
-      instructionId: '',
-      group: [],
-      warnings: [],
-      upperIntakeLim: '',
-      form: [],
-      tradeNames: [],
-      sideEffects: [],
-    ),
-  );
-  return medication.group;
+List<String> _getMedicationGroups(String medicationId) {
+  final medication = JsonDataService().getMedicationById(medicationId);
+  return medication?.group ?? [];
 }
 
 class Interaction {

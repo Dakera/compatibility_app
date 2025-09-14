@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
-import '../data/mock_medications.dart';
+//import '../data/mock_medications.dart';
 import 'medication_detail_screen.dart';
+import 'package:compatibility_app/services/json_data_service.dart'; 
 
 class MedicationListScreen extends StatelessWidget {
   const MedicationListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final medications = JsonDataService().allMedications;
     return Scaffold(
       appBar: AppBar(
         title: const Text('All Medications'),
       ),
       body: ListView.builder(
-        itemCount: mockMedications.length,
+        itemCount: medications.length,
         itemBuilder: (context, index) {
-          final medication = mockMedications[index];
+          final medication = medications[index];
           return ListTile(
             title: Text(medication.name),
             subtitle: Text(medication.activeIngredient),

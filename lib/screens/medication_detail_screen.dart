@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../classes/medication.dart';
 import '../classes/medication_instruction.dart'; // класс MedicationInstruction
-import '../data/mock_instructions.dart'; // mockInstructions
+//import '../data/mock_instructions.dart'; // mockInstructions
+import 'package:compatibility_app/services/json_data_service.dart'; 
 
 class MedicationDetailScreen extends StatelessWidget {
   final Medication medication;
@@ -10,14 +11,16 @@ class MedicationDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final instruction = mockInstructions.firstWhere(
-      (instr) => instr.id == medication.instructionId,
-      orElse: () => MedicationInstruction(
-        id: medication.instructionId,
-        medicationName: medication.name,
-        fullText: 'Инструкция не найдена',
-      ),
-    );
+    final instruction = JsonDataService().getInstructionById(medication.instructionId);
+
+    if (instruction == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(medication.name)),
+        body: const Center(
+          child: Text('Инструкция не найдена.'),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(

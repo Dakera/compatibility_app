@@ -5,10 +5,10 @@ import 'package:compatibility_app/data/mock_instructions.dart';
 import 'package:compatibility_app/classes/medication.dart';
 import 'package:compatibility_app/classes/medication_instruction.dart';
 
-class MedicationDetailScreen extends StatelessWidget {
+class TrackedMedicationDetailScreen extends StatelessWidget {
   final String medicationId;
 
-  const MedicationDetailScreen({super.key, required this.medicationId});
+  const TrackedMedicationDetailScreen({super.key, required this.medicationId});
 
   @override
   Widget build(BuildContext context) {

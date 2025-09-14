@@ -71,7 +71,7 @@ class _TrackedMedicationsScreenState extends State<TrackedMedicationsScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => MedicationDetailScreen(
+                          builder: (context) => TrackedMedicationDetailScreen(
                             medicationId: medication.medicationId,
                           ),
                         ),
@@ -131,8 +131,8 @@ class _TrackedMedicationsScreenState extends State<TrackedMedicationsScreen> {
       floatingActionButton: FloatingActionButton(
         onPressed: _addMedication,
         backgroundColor: const Color.fromARGB(255, 10, 205, 219),
-        child: const Icon(Icons.add, color: Colors.white),
         tooltip: 'Добавить лекарство',
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
