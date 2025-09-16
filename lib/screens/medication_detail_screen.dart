@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../classes/medication.dart';
 import '../classes/medication_instruction.dart'; // класс MedicationInstruction
-//import '../data/mock_instructions.dart'; // mockInstructions
 import 'package:compatibility_app/services/json_data_service.dart'; 
 
 class MedicationDetailScreen extends StatelessWidget {

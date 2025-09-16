@@ -1,23 +1,21 @@
 import 'package:flutter/material.dart';
 import '../models/interaction.dart';
-import '../data/mock_medications.dart';
 import 'interaction_card.dart';
-import 'package:compatibility_app/classes/medication.dart'; // Импортируем класс Medication
+import 'package:compatibility_app/classes/medication.dart';
+import 'package:compatibility_app/classes/medication_instruction.dart';
+import 'package:collection/collection.dart';
 
 class InteractionBody extends StatelessWidget {
   final TextEditingController medController;
-  // ИЗМЕНЕНО: selectedMedications теперь List<Medication>
   final List<Medication> selectedMedications;
   final List<Interaction> foundInteractions;
   final void Function() onCheck;
   final void Function() onClear;
-  // ИЗМЕНЕНО: onRemoveMed теперь принимает Medication
   final void Function(Medication) onRemoveMed;
-  // ИЗМЕНЕНО: onAddMed теперь принимает String (и будет преобразовывать в Medication в родительском виджете)
   final void Function(String) onAddMed;
-  // ДОБАВЛЕНО: Новый коллбэк для отслеживания препарата из InteractionCard
   final void Function(Medication) onTrackMed;
-
+  // ДОБАВЛЕНО: Новый параметр для получения всех инструкций
+  final List<MedicationInstruction> allInstructions;
 
   const InteractionBody({
     super.key,
@@ -28,89 +26,38 @@ class InteractionBody extends StatelessWidget {
     required this.onClear,
     required this.onRemoveMed,
     required this.onAddMed,
-    required this.onTrackMed, // ИНИЦИАЛИЗАЦИЯ НОВОГО ПОЛЯ
+    required this.onTrackMed,
+    required this.allInstructions, // ИНИЦИАЛИЗАЦИЯ НОВОГО ПОЛЯ
   });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16.0),
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: RawAutocomplete<String>(
-              textEditingController: medController,
-              focusNode: FocusNode(),
-              optionsBuilder: (TextEditingValue textEditingValue) {
-                if (textEditingValue.text.isEmpty) {
-                  return const Iterable<String>.empty();
-                }
-                // Возвращаем имена для автозаполнения
-                return mockMedications
-                    .where((m) => m.name.toLowerCase().contains(textEditingValue.text.toLowerCase()))
-                    .map((m) => m.name);
-              },
-              displayStringForOption: (option) => option,
-              fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) {
-                return TextField(
-                  controller: controller,
-                  focusNode: focusNode,
-                  decoration: InputDecoration(
-                    labelText: 'Введите название лекарства',
-                    hintText: 'Например: Цитрамон',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    suffixIcon: IconButton( // Добавим кнопку для явного добавления
-                      icon: const Icon(Icons.add),
-                      onPressed: () {
-                        if (controller.text.isNotEmpty) {
-                          onAddMed(controller.text);
-                          controller.clear(); // Очищаем поле после добавления
-                        }
-                      },
-                    ),
-                  ),
-                  onSubmitted: (value) {
-                    if (value.isNotEmpty) {
-                      onAddMed(value);
-                    }
-                  },
-                );
-              },
-              optionsViewBuilder: (context, onSelected, options) {
-                return Align(
-                  alignment: Alignment.topLeft,
-                  child: Material(
-                    elevation: 4.0,
-                    borderRadius: BorderRadius.circular(8),
-                    child: ListView(
-                      padding: const EdgeInsets.all(8.0),
-                      shrinkWrap: true,
-                      children: options.map((option) {
-                        return ListTile(
-                          title: Text(option),
-                          onTap: () {
-                            onAddMed(option); // Передаем выбранное имя в родительский виджет
-                            onSelected(option); // Для RawAutocomplete
-                          },
-                        );
-                      }).toList(),
-                    ),
-                  ),
-                );
-              },
+          TextField(
+            controller: medController,
+            decoration: InputDecoration(
+              labelText: 'Введите название препарата',
+              suffixIcon: IconButton(
+                onPressed: () => onAddMed(medController.text),
+                icon: const Icon(Icons.add_circle),
+              ),
             ),
+            onSubmitted: (value) => onAddMed(value),
           ),
           if (selectedMedications.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0),
+            Container(
+              alignment: Alignment.centerLeft,
+              margin: const EdgeInsets.only(top: 16),
               child: Wrap(
-                spacing: 8,
-                children: selectedMedications.map((med) {
+                spacing: 8.0,
+                runSpacing: 4.0,
+                children: selectedMedications.map((medication) {
                   return Chip(
-                    label: Text(med.name), // Используем med.name
-                    deleteIcon: const Icon(Icons.close),
-                    onDeleted: () => onRemoveMed(med), // Передаем объект Medication
+                    label: Text(medication.name),
+                    onDeleted: () => onRemoveMed(medication),
                   );
                 }).toList(),
               ),
@@ -141,10 +88,22 @@ class InteractionBody extends StatelessWidget {
                 itemCount: foundInteractions.length,
                 itemBuilder: (context, index) {
                   final interaction = foundInteractions[index];
-                  // ИЗМЕНЕНО: Передаем onTrackMed в InteractionCard
+                  // НАЙДЕНО: Находим Medication и MedicationInstruction для каждого имени
+                  final List<Medication> medicationsInvolved = interaction.medicationNames
+                      .map((medName) => selectedMedications.firstWhereOrNull((med) => med.name == medName))
+                      .whereNotNull()
+                      .toList();
+
+                  final List<MedicationInstruction> instructionsInvolved = medicationsInvolved
+                      .map((med) => allInstructions.firstWhereOrNull((instr) => instr.id == med.instructionId))
+                      .whereNotNull()
+                      .toList();
+
                   return InteractionCard(
                     interaction: interaction,
                     onTrackMed: onTrackMed,
+                    medicationsInvolved: medicationsInvolved, // ПЕРЕДАНО: Список найденных препаратов
+                    instructionsInvolved: instructionsInvolved, // ПЕРЕДАНО: Список найденных инструкций
                   );
                 },
               ),

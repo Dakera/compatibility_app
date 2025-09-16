@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:collection/collection.dart'; // Для firstWhereOrNull
-import 'package:compatibility_app/data/mock_medications.dart';
-import 'package:compatibility_app/data/mock_instructions.dart';
 import 'package:compatibility_app/classes/medication.dart';
 import 'package:compatibility_app/classes/medication_instruction.dart';
+import 'package:compatibility_app/services/json_data_service.dart';
 
 class TrackedMedicationDetailScreen extends StatelessWidget {
   final String medicationId;
@@ -12,17 +11,11 @@ class TrackedMedicationDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Надежный поиск Medication по ID
-    final Medication? medication = mockMedications.firstWhereOrNull(
-      (m) => m.id == medicationId,
-    );
+    final Medication? medication = JsonDataService().getMedicationById(medicationId);
 
-    // Надежный поиск MedicationInstruction по instructionId
     final MedicationInstruction? instruction = medication != null
-        ? mockInstructions.firstWhereOrNull(
-            (inst) => inst.id == medication.instructionId,
-          )
-        : null;
+      ? JsonDataService().getInstructionById(medication.instructionId)
+      : null;
 
     if (medication == null) {
       return Scaffold(

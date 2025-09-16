@@ -26,3 +26,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/data/medications_data.json
+    - assets/data/interaction_rules.json

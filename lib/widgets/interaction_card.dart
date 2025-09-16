@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
 import '../models/interaction.dart';
-import '../data/mock_medications.dart';
-import '../data/mock_instructions.dart';
 import '../classes/medication_instruction.dart';
-import 'package:compatibility_app/classes/medication.dart'; // Импортируем класс Medication
-import 'package:collection/collection.dart'; // Для firstWhereOrNull
+import 'package:compatibility_app/classes/medication.dart';
+import 'package:collection/collection.dart';
 
 class InteractionCard extends StatelessWidget {
   final Interaction interaction;
-  // ДОБАВЛЕНО: Коллбэк для отслеживания препарата
   final void Function(Medication) onTrackMed;
+  // ДОБАВЛЕНО: Теперь получаем списки необходимых препаратов и инструкций
+  final List<Medication> medicationsInvolved;
+  final List<MedicationInstruction> instructionsInvolved;
 
   const InteractionCard({
     super.key,
     required this.interaction,
-    required this.onTrackMed, // ИНИЦИАЛИЗАЦИЯ НОВОГО ПОЛЯ
+    required this.onTrackMed,
+    required this.medicationsInvolved, // ИНИЦИАЛИЗАЦИЯ НОВОГО ПОЛЯ
+    required this.instructionsInvolved, // ИНИЦИАЛИЗАЦИЯ НОВОГО ПОЛЯ
   });
 
   Color getColor(InteractionSeverity severity) {
@@ -42,73 +44,48 @@ class InteractionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      elevation: 4,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 getSeverityIcon(interaction.severity),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    interaction.medications.join(' + '),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                    'Взаимодействие между ${interaction.medicationNames.join(' и ')}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                      color: getColor(interaction.severity),
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              interaction.severity.name.toUpperCase(),
-              style: TextStyle(
-                color: getColor(interaction.severity),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
             const SizedBox(height: 8),
             Text(interaction.description),
-            const SizedBox(height: 12),
-            ...interaction.medications.map((medName) {
-              // ИСПОЛЬЗУЕМ firstWhereOrNull для надежности
-              final Medication? med = mockMedications.firstWhereOrNull(
-                (m) => m.name == medName,
-              );
-
-              // Обрабатываем случай, если препарат не найден (хотя не должен)
-              if (med == null) {
-                return const Text('Ошибка: препарат не найден для отображения деталей.');
-              }
-
-              // ИСПОЛЬЗУЕМ firstWhereOrNull для надежности
-              final MedicationInstruction? instruction = mockInstructions.firstWhereOrNull(
-                (i) => i.id == med.instructionId,
-              );
-
+            const Divider(height: 24),
+            ...medicationsInvolved.map((med) {
+              final instruction = instructionsInvolved.firstWhereOrNull((instr) => instr.id == med.instructionId);
               return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.only(bottom: 16.0),
                 child: Card(
-                  elevation: 1,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  elevation: 2,
                   child: Padding(
                     padding: const EdgeInsets.all(12.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(med.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                        const SizedBox(height: 4),
-                        Text('Действующее вещество: ${med.activeIngredient}'),
-                        Text('Группа: ${med.group.join(', ')}'),
-                        Text('Формы выпуска: ${med.form.join(', ')}'),
-                        Text('Также известен как: ${med.tradeNames.join(', ')}'),
-                        Text('Побочные эффекты: ${med.sideEffects.join(', ')}'),
-                        if (med.warnings.isNotEmpty)
-                          Text('❗ Предупреждения: ${med.warnings.join(', ')}'),
+                        Text(
+                          med.name,
+                          style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+                        ),
                         const SizedBox(height: 8),
-                        Text('Инструкция:', style: TextStyle(fontWeight: FontWeight.w600)),
                         if (instruction != null) ...[
                           if (instruction.warningsSection != null && instruction.warningsSection!.isNotEmpty)
                             Text('⚠️ ${instruction.warningsSection!}'),
@@ -126,7 +103,6 @@ class InteractionCard extends StatelessWidget {
                             icon: const Icon(Icons.bookmark_add_outlined),
                             label: const Text('Отслеживать'),
                             onPressed: () {
-                              // ИЗМЕНЕНО: Вызываем коллбэк onTrackMed и передаем полный объект Medication
                               onTrackMed(med);
                             },
                           ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/interaction.dart';
-import '../data/mock_medications.dart'; // Для доступа к Medication объектам
+import '../services/json_data_service.dart';
 import '../data/tracked.dart';
 import '../widgets/interaction_body.dart'; // Мы внесем изменения в этот виджет
 import '../screens/tracked_medications_screen.dart';
@@ -65,6 +65,23 @@ class _InteractionCheckScreenState extends State<InteractionCheckScreen> {
     );
   }
 
+  void _addMedication(String medName) {
+    final Medication? foundMedication = JsonDataService()
+        .allMedications
+        .firstWhereOrNull((m) => m.name.toLowerCase() == medName.toLowerCase());
+
+    if (foundMedication != null &&
+        !_selectedMedications.any((m) => m.id == foundMedication.id)) {
+      setState(() {
+        _selectedMedications.add(foundMedication);
+        _medController.clear();
+      });
+      checkInteractions(); // Перепроверяем взаимодействия после добавления
+    } else if (foundMedication == null) {
+      print('Препарат \"$medName\" не найден в данных.');
+    }
+  }
+
   Color getColor(InteractionSeverity severity) {
     switch (severity) {
       case InteractionSeverity.red:
@@ -121,28 +138,14 @@ class _InteractionCheckScreenState extends State<InteractionCheckScreen> {
       ),
       body: InteractionBody(
         medController: _medController,
-        // ИЗМЕНЕНО: onAddMed теперь получает строку, но преобразует ее в Medication
-        onAddMed: (String medName) {
-          final Medication? foundMedication = mockMedications.firstWhereOrNull(
-            (m) => m.name.toLowerCase() == medName.toLowerCase(),
-          );
-          if (foundMedication != null && !_selectedMedications.any((m) => m.id == foundMedication.id)) {
-            setState(() {
-              _selectedMedications.add(foundMedication);
-              _medController.clear();
-            });
-            checkInteractions(); // Перепроверяем взаимодействия после добавления
-          } else if (foundMedication == null) {
-            // Опционально: показать сообщение пользователю, что препарат не найден
-            print('Препарат "$medName" не найден в данных.');
-          }
-        },
+        onAddMed: _addMedication,
         selectedMedications: _selectedMedications, // Теперь List<Medication>
         foundInteractions: foundInteractions,
         onCheck: checkInteractions,
         onClear: clearInteractions,
         onRemoveMed: removeMedication, // Передаем обновленный метод
         onTrackMed: _trackMedication, // НОВЫЙ КОЛЛБЭК: Передаем метод отслеживания
+        allInstructions: JsonDataService().allInstructions,
       ),
     );
   }

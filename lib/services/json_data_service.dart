@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import '../classes/medication.dart';
 import '../classes/medication_instruction.dart';
+import '../classes/interaction_rule.dart';
 import 'package:collection/collection.dart';
 
 class JsonDataService {
@@ -11,9 +12,11 @@ class JsonDataService {
 
   List<Medication> _medications = [];
   List<MedicationInstruction> _instructions = [];
+  List<InteractionRule> _interactionRules = [];
 
   List<Medication> get allMedications => List.unmodifiable(_medications);
   List<MedicationInstruction> get allInstructions => List.unmodifiable(_instructions);
+  List<InteractionRule> get allInteractionRules => List.unmodifiable(_interactionRules);
 
   Future<void> loadData() async {
     final String jsonString = await rootBundle.loadString('assets/data/medications_data.json');
@@ -26,6 +29,11 @@ class JsonDataService {
     _instructions = (jsonData['instructions'] as List)
         .map((item) => MedicationInstruction.fromJson(item))
         .toList();
+
+    // НОВОЕ: Загрузка правил взаимодействий
+    final String rulesString = await rootBundle.loadString('assets/data/interaction_rules.json');
+    final List<dynamic> rulesJson = json.decode(rulesString);
+    _interactionRules = rulesJson.map((item) => InteractionRule.fromJson(item)).toList();
   }
 
   Medication? getMedicationById(String id) {
